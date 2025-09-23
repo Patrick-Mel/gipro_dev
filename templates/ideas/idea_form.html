@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Soumettre une idée{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h5 mb-3"><i class="bi bi-plus-circle me-1"></i>Soumettre une idée</h1>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ form|crispy }}
+          <div class="text-end">
+            <a href="{% url 'ideas:list' %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg me-1"></i>Annuler</a>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

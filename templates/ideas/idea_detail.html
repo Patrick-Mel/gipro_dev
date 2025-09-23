@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Idée – {{ object.title }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-12 col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 d-flex align-items-center gap-2">
+          <i class="bi bi-lightbulb"></i>{{ object.title }}
+          <span class="badge ms-2 {% if object.status == 'approved' %}text-bg-success{% elif object.status == 'rejected' %}text-bg-danger{% elif object.status == 'in_review' %}text-bg-warning{% elif object.status == 'contracted' %}text-bg-dark{% else %}text-bg-secondary{% endif %}">{{ object.get_status_display }}</span>
+        </h1>
+        <p class="text-muted mb-1">Domaine: {{ object.domain|default:'—' }}</p>
+        <p>{{ object.description|linebreaks }}</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary">Commentaires</h2>
+        <form method="post" action="{% url 'ideas:add_comment' object.pk %}">
+          {% csrf_token %}
+          <div class="mb-2">
+            <textarea name="content" class="form-control" rows="3" placeholder="Ajouter un commentaire..."></textarea>
+          </div>
+          <div class="text-end"><button class="btn btn-primary btn-sm"><i class="bi bi-chat-dots me-1"></i>Publier</button></div>
+        </form>
+        <hr>
+        {% for c in object.comments.all %}
+        <div class="mb-3">
+          <div class="small text-muted">Par {{ c.author.username }} – {{ c.created_at|date:'d/m/Y H:i' }}</div>
+          <div>{{ c.content|linebreaks }}</div>
+        </div>
+        {% empty %}
+        <div class="text-muted"><i class="bi bi-chat-left-dots me-1"></i>Aucun commentaire.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary">Actions</h2>
+        <div class="d-grid gap-2">
+          <a class="btn btn-outline-secondary btn-sm" href="{% url 'ideas:list' %}"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+          {% if user.is_authenticated and user.profile and user.profile.role in ('reviewer','admin') %}
+          <a class="btn btn-outline-success btn-sm" href="{% url 'ideas:change_status' object.pk 'in_review' %}"><i class="bi bi-hourglass-split me-1"></i>Passer en évaluation</a>
+          <a class="btn btn-outline-primary btn-sm" href="{% url 'ideas:change_status' object.pk 'approved' %}"><i class="bi bi-check2-circle me-1"></i>Valider</a>
+          <a class="btn btn-outline-danger btn-sm" href="{% url 'ideas:change_status' object.pk 'rejected' %}"><i class="bi bi-x-circle me-1"></i>Rejeter</a>
+          <a class="btn btn-outline-dark btn-sm" href="{% url 'ideas:change_status' object.pk 'contracted' %}"><i class="bi bi-file-earmark-text me-1"></i>Contractualiser</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="card shadow-sm mt-4">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary">Historique des statuts</h2>
+        {% for h in object.history.all %}
+          <div class="small">{{ h.changed_at|date:'d/m/Y H:i' }} — {{ h.previous_status }} → {{ h.new_status }} ({{ h.changed_by|default:'—' }})</div>
+        {% empty %}
+          <div class="text-muted">Aucun changement.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes idées{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Idées</h1>
+  <a href="{% url 'ideas:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Soumettre</a>
+  </div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Titre</th><th>Domaine</th><th>Statut</th><th>Créée</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for idea in object_list %}
+        <tr>
+          <td>
+            <a class="fw-semibold text-decoration-none" href="{% url 'ideas:detail' idea.pk %}">{{ idea.title }}</a>
+            <div class="small text-muted">par {{ idea.created_by.username }}</div>
+          </td>
+          <td><span class="badge rounded-pill text-bg-light">{{ idea.domain|default:'—' }}</span></td>
+          <td>
+            <span class="badge rounded-pill {% if idea.status == 'approved' %}text-bg-success{% elif idea.status == 'rejected' %}text-bg-danger{% elif idea.status == 'in_review' %}text-bg-warning{% elif idea.status == 'contracted' %}text-bg-dark{% else %}text-bg-secondary{% endif %}">
+              {{ idea.get_status_display }}
+            </span>
+          </td>
+          <td class="text-nowrap">{{ idea.created_at|date:'d/m/Y H:i' }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-4"><i class="bi bi-inboxes me-1"></i>Aucune idée.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% if is_paginated %}
+<nav class="mt-3" aria-label="Pagination des idées">
+  <ul class="pagination pagination-sm justify-content-end">
+    {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Précédent</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">Précédent</span></li>
+    {% endif %}
+    {% for num in paginator.page_range %}
+      {% if page_obj.number == num %}
+        <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
+      {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+      {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivant</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">Suivant</span></li>
+    {% endif %}
+  </ul>
+  </nav>
+{% endif %}
+{% endblock %}
+

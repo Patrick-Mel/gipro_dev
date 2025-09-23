@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Accueil – Plateforme Idées{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-12 col-lg-8">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h1 class="h4 mb-2 d-flex align-items-center gap-2"><i class="bi bi-stars"></i>Bienvenue</h1>
+        <p class="text-muted mb-0">Soumettez, évaluez et suivez les idées tout au long de leur cycle de vie.</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary">Dernières idées</h2>
+        <ul class="list-group list-group-flush">
+          {% for i in latest_ideas %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <a class="fw-semibold text-decoration-none" href="{% url 'ideas:detail' i.pk %}"><i class="bi bi-lightbulb me-1"></i>{{ i.title }}</a>
+              <div class="small text-muted">{{ i.created_at|date:'d/m/Y H:i' }} — {{ i.get_status_display }}</div>
+            </div>
+            <span class="badge text-bg-light">{{ i.domain|default:'—' }}</span>
+          </li>
+          {% empty %}
+          <li class="list-group-item text-muted"><i class="bi bi-inboxes me-1"></i>Aucune idée pour le moment.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="card border-0 bg-white shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary">Accès rapide</h2>
+        <ul class="list-unstyled mb-0">
+          <li class="mb-2"><a class="text-decoration-none" href="{% url 'ideas:create' %}"><i class="bi bi-plus-circle me-1"></i>Soumettre une idée</a></li>
+          <li class="mb-2"><a class="text-decoration-none" href="{% url 'ideas:list' %}"><i class="bi bi-list-task me-1"></i>Parcourir les idées</a></li>
+          <li class="mb-2"><i class="bi bi-graph-up-arrow me-1"></i>Statistiques</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card border-0 bg-white shadow-sm mt-3">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary">Statistiques</h2>
+        <ul class="list-unstyled mb-0">
+          <li>Soumises: <strong>{{ stats.submitted|default:0 }}</strong></li>
+          <li>En évaluation: <strong>{{ stats.in_review|default:0 }}</strong></li>
+          <li>Validées: <strong>{{ stats.approved|default:0 }}</strong></li>
+          <li>Rejetées: <strong>{{ stats.rejected|default:0 }}</strong></li>
+          <li>Contractualisées: <strong>{{ stats.contracted|default:0 }}</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

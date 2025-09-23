@@ -1,0 +1,23 @@
+:root{
+  --brand-start: #4158D0;
+  --brand-mid: #C850C0;
+  --brand-end: #FFCC70;
+}
+
+html, body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji"; }
+body { font-feature-settings: "liga" 1; }
+.card { border-radius: .9rem; }
+.navbar-brand { font-weight: 600; letter-spacing: .2px; }
+.gradient-nav { background: linear-gradient(90deg, var(--brand-start) 0%, var(--brand-mid) 50%, var(--brand-end) 100%); }
+.btn-outline-light { --bs-btn-hover-bg: rgba(255,255,255,.15); --bs-btn-hover-border-color: rgba(255,255,255,.35); }
+.toast-success { background-color: #198754; color: #fff; }
+.toast-error { background-color: #dc3545; color: #fff; }
+.toast-warning { background-color: #ffc107; }
+.toast-info { background-color: #0dcaf0; }
+
+/* Theme switch */
+[data-theme="dark"] body { background-color: #0b0f14; color: #cbd5e1; }
+[data-theme="dark"] .bg-body, [data-theme="dark"] .bg-body-tertiary { background-color: #0b0f14 !important; }
+[data-theme="dark"] .card { background-color: #0f1620; border-color: #1e293b; }
+[data-theme="dark"] .navbar.gradient-nav { box-shadow: 0 1px 0 rgba(255,255,255,0.05) inset; }
+
