@@ -9,6 +9,7 @@ urlpatterns = [
     path('<int:pk>/', views.IdeaDetailView.as_view(), name='detail'),
     path('<int:pk>/commentaire/', views.idea_add_comment, name='add_comment'),
     path('<int:pk>/statut/<str:new_status>/', views.idea_change_status, name='change_status'),
+    path('export/csv/', views.export_ideas_csv, name='export_csv'),
 ]
 
 

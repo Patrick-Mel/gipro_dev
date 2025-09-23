@@ -58,6 +58,11 @@
     </table>
   </div>
 </div>
+{% if user.profile and user.profile.role in ('reviewer','admin') %}
+  <div class="text-end mt-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'ideas:export_csv' %}"><i class="bi bi-download me-1"></i>Exporter CSV</a>
+  </div>
+{% endif %}
 {% if is_paginated %}
 <nav class="mt-3" aria-label="Pagination des idées">
   <ul class="pagination pagination-sm justify-content-end">

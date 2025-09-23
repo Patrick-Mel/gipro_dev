@@ -6,10 +6,12 @@ from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
 from django.core.mail import send_mail
 from django.conf import settings
+from django.http import HttpResponse
 
 from .models import Idea, IdeaStatusHistory
 from .forms import IdeaForm, IdeaCommentForm
 from accounts.models import Profile
+from accounts.utils import role_required
 
 
 def user_role(user):
@@ -118,14 +120,9 @@ def idea_add_comment(request, pk):
     return redirect('ideas:detail', pk=idea.pk)
 
 
-@login_required
+@role_required('reviewer', 'admin')
 def idea_change_status(request, pk, new_status):
     idea = get_object_or_404(Idea, pk=pk)
-    role = user_role(request.user)
-    # Permissions simples: reviewer/admin peut passer à in_review/approved/rejected/contracted
-    if role not in ['reviewer', 'admin']:
-        messages.error(request, "Vous n'avez pas la permission de changer le statut.")
-        return redirect('ideas:detail', pk=idea.pk)
     previous = idea.status
     idea.status = new_status
     idea.save()
@@ -184,5 +181,17 @@ def dashboard(request):
         'recent': qs.order_by('-updated_at')[:8],
     }
     return render(request, 'dashboard.html', context)
+
+
+@role_required('reviewer', 'admin')
+def export_ideas_csv(request):
+    import csv
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="gipro_idees.csv"'
+    writer = csv.writer(response)
+    writer.writerow(['Titre', 'Domaine', 'Statut', 'Auteur', 'Assigné', 'Créée', 'MAJ'])
+    for i in Idea.objects.all().order_by('-created_at'):
+        writer.writerow([i.title, i.domain, i.get_status_display(), i.created_by.username, getattr(i.assigned_reviewer, 'username', ''), i.created_at, i.updated_at])
+    return response
 
 # Create your views here.
