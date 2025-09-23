@@ -5,7 +5,7 @@ from .models import Idea, IdeaAttachment, IdeaComment
 class IdeaForm(forms.ModelForm):
     class Meta:
         model = Idea
-        fields = ["title", "description", "domain"]
+        fields = ["title", "description", "objectives", "domain"]
 
 
 class IdeaAttachmentForm(forms.ModelForm):

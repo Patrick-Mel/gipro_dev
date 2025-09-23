@@ -1,7 +1,34 @@
-.venv/
+# Python
 __pycache__/
-*.sqlite3
 *.pyc
+*.pyo
+*.pyd
+
+# Virtualenv
+.venv/
+venv/
+env/
+ENV/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+/media/
 staticfiles/
-media/
 .DS_Store
+
+# VSCode
+.vscode/
+
+# Pytest cache
+.pytest_cache/
+
+# Environments
+.env
+.env.*
+
+# Byte-compiled / caches
+*.egg-info/
+dist/
+build/

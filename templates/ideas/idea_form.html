@@ -12,6 +12,11 @@
         <form method="post" enctype="multipart/form-data">
           {% csrf_token %}
           {{ form|crispy }}
+          <div class="mb-3">
+            <label class="form-label">Pièces jointes (optionnel)</label>
+            <input type="file" name="attachments" multiple class="form-control" />
+            <div class="form-text">Vous pouvez sélectionner plusieurs fichiers.</div>
+          </div>
           <div class="text-end">
             <a href="{% url 'ideas:list' %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg me-1"></i>Annuler</a>
             <button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Enregistrer</button>

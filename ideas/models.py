@@ -19,10 +19,14 @@ class Idea(models.Model):
 
     title = models.CharField(max_length=200)
     description = models.TextField()
+    objectives = models.TextField(blank=True)
     domain = models.CharField(max_length=100, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_SUBMITTED)
     created_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='ideas')
     reviewers = models.ManyToManyField(User, blank=True, related_name='ideas_to_review')
+    assigned_reviewer = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_ideas')
+    rating = models.PositiveSmallIntegerField(null=True, blank=True)
+    archived = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

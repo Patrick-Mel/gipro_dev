@@ -1,14 +1,18 @@
 {% extends 'base.html' %}
 
-{% block title %}Accueil – Plateforme Idées{% endblock %}
+{% block title %}Accueil – Gipro{% endblock %}
 
 {% block content %}
 <div class="row">
   <div class="col-12 col-lg-8">
-    <div class="card shadow-sm mb-4">
-      <div class="card-body">
-        <h1 class="h4 mb-2 d-flex align-items-center gap-2"><i class="bi bi-stars"></i>Bienvenue</h1>
-        <p class="text-muted mb-0">Soumettez, évaluez et suivez les idées tout au long de leur cycle de vie.</p>
+    <div class="hero card border-0 overflow-hidden shadow-sm mb-4">
+      <div class="hero-overlay p-4 p-lg-5">
+        <h1 class="display-6 fw-semibold mb-2 d-flex align-items-center gap-2"><i class="bi bi-stars"></i>Gipro</h1>
+        <p class="lead mb-3">La plateforme moderne pour piloter vos idées de projet de la soumission à la contractualisation.</p>
+        <div class="d-flex gap-2">
+          <a href="{% url 'ideas:create' %}" class="btn btn-primary btn-lg"><i class="bi bi-plus-circle me-1"></i>Soumettre une idée</a>
+          <a href="{% url 'ideas:list' %}" class="btn btn-outline-light btn-lg"><i class="bi bi-lightbulb me-1"></i>Parcourir</a>
+        </div>
       </div>
     </div>
 

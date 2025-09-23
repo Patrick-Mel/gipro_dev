@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Plateforme Idées{% endblock %}</title>
+    <title>{% block title %}Gipro – Gestion d'idées{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,22 +15,28 @@
   <body class="bg-body">
     <nav class="navbar navbar-expand-lg navbar-dark gradient-nav shadow-sm">
       <div class="container">
-        <a class="navbar-brand fw-semibold" href="/"><i class="bi bi-stars me-1"></i>Ideas</a>
+        <a class="navbar-brand fw-semibold" href="/"><i class="bi bi-stars me-1"></i>Gipro</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsExample" aria-controls="navbarsExample" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarsExample">
           <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
             <li class="nav-item"><a class="nav-link" href="{% url 'ideas:list' %}"><i class="bi bi-lightbulb"></i> Idées</a></li>
-             {% if user.is_authenticated %}
+            {% if user.is_authenticated %}
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                 <i class="bi bi-person-circle me-2"></i>{{ user.username }}
               </a>
               <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-speedometer2 me-2"></i>Tableau de bord</a></li>
+                <li><a class="dropdown-item" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2 me-2"></i>Tableau de bord</a></li>
+                <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person-lines-fill me-2"></i>Mon profil</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Se déconnecter</a></li>
+                <li>
+                  <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-2"></i>Se déconnecter</button>
+                  </form>
+                </li>
               </ul>
             </li>
              {% else %}
@@ -63,7 +69,7 @@
     </main>
     <footer class="border-top py-4 mt-5 bg-body-tertiary">
       <div class="container small d-flex flex-wrap justify-content-between align-items-center">
-        <span class="text-muted">© {{ now|default:2025 }} Ideas – Gestion du cycle de vie des idées</span>
+        <span class="text-muted">© {{ now|default:2025 }} Gipro – Gestion du cycle de vie des idées</span>
         <span class="text-muted"><i class="bi bi-shield-lock me-1"></i>Sécurisée & moderne</span>
       </div>
     </footer>

@@ -18,3 +18,12 @@ class SignupForm(UserCreationForm):
         return user
 
 
+class ProfileForm(forms.ModelForm):
+    first_name = forms.CharField(required=False, label="Prénom")
+    last_name = forms.CharField(required=False, label="Nom")
+
+    class Meta:
+        model = User
+        fields = ("first_name", "last_name", "email")
+
+

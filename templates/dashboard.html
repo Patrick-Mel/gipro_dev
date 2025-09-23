@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de bord – Gipro{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12">
+    <h1 class="h4">Tableau de bord</h1>
+    <div class="text-muted small">Connecté en tant que <strong>{{ role|title }}</strong></div>
+  </div>
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="text-muted small">Total</div>
+            <div class="fs-4 fw-semibold">{{ total }}</div>
+          </div>
+          <i class="bi bi-kanban fs-2 text-primary"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Soumises</div><div class="fs-5 fw-semibold">{{ submitted }}</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Évaluation</div><div class="fs-5 fw-semibold">{{ in_review }}</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Validées</div><div class="fs-5 fw-semibold">{{ approved }}</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Rejetées</div><div class="fs-5 fw-semibold">{{ rejected }}</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Contract.</div><div class="fs-5 fw-semibold">{{ contracted }}</div></div></div></div>
+
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 text-uppercase text-secondary">Activité récente</h2>
+          <a class="btn btn-outline-secondary btn-sm" href="{% url 'ideas:list' %}"><i class="bi bi-list-task me-1"></i>Voir tout</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th>Titre</th><th>Statut</th><th>Mis à jour</th></tr></thead>
+            <tbody>
+              {% for i in recent %}
+              <tr>
+                <td><a class="text-decoration-none" href="{% url 'ideas:detail' i.pk %}">{{ i.title }}</a></td>
+                <td><span class="badge rounded-pill {% if i.status == 'approved' %}text-bg-success{% elif i.status == 'rejected' %}text-bg-danger{% elif i.status == 'in_review' %}text-bg-warning{% elif i.status == 'contracted' %}text-bg-dark{% else %}text-bg-secondary{% endif %}">{{ i.get_status_display }}</span></td>
+                <td class="text-nowrap">{{ i.updated_at|date:'d/m/Y H:i' }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3" class="text-muted">Aucune activité.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

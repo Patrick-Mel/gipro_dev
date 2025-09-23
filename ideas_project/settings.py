@@ -144,3 +144,6 @@ LOGOUT_REDIRECT_URL = 'home'
 # Crispy Forms configuration
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
+
+# Email backend (console for development/academic project)
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

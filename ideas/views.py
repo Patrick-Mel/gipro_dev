@@ -4,9 +4,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.generic import ListView, DetailView, CreateView
 from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
+from django.core.mail import send_mail
+from django.conf import settings
 
 from .models import Idea, IdeaStatusHistory
 from .forms import IdeaForm, IdeaCommentForm
+from accounts.models import Profile
 
 
 def user_role(user):
@@ -24,7 +27,27 @@ class IdeaListView(ListView):
         role = user_role(self.request.user)
         if role == 'contributor':
             return qs.filter(created_by=self.request.user)
+        # Filtres
+        status = self.request.GET.get('status')
+        domain = self.request.GET.get('domain')
+        q = self.request.GET.get('q')
+        if status:
+            qs = qs.filter(status=status)
+        if domain:
+            qs = qs.filter(domain__icontains=domain)
+        if q:
+            qs = qs.filter(title__icontains=q) | qs.filter(description__icontains=q)
         return qs
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx['filters'] = {
+            'status': self.request.GET.get('status', ''),
+            'domain': self.request.GET.get('domain', ''),
+            'q': self.request.GET.get('q', ''),
+        }
+        ctx['status_choices'] = Idea.STATUS_CHOICES
+        return ctx
 
 
 @method_decorator(login_required, name='dispatch')
@@ -42,8 +65,42 @@ class IdeaCreateView(CreateView):
 
     def form_valid(self, form):
         form.instance.created_by = self.request.user
+        # Auto-assign a reviewer if available
+        reviewer_user = (Profile.objects
+                         .filter(role='reviewer')
+                         .select_related('user')
+                         .order_by('user__date_joined')
+                         .values_list('user', flat=True)
+                         .first())
+        if reviewer_user:
+            form.instance.assigned_reviewer_id = reviewer_user
+
+        response = super().form_valid(form)
+        files = self.request.FILES.getlist('attachments')
+        if files:
+            from .models import IdeaAttachment
+            for f in files:
+                IdeaAttachment.objects.create(idea=self.object, file=f)
+        # Notifications email (console backend en dev)
+        try:
+            recipients = [self.request.user.email]
+            if self.object.assigned_reviewer and self.object.assigned_reviewer.email:
+                recipients.append(self.object.assigned_reviewer.email)
+            send_mail(
+                subject=f"[Gipro] Nouvelle idée soumise: {self.object.title}",
+                message=(
+                    f"Titre: {self.object.title}\n"
+                    f"Domaine: {self.object.domain}\n"
+                    f"Soumise par: {self.request.user.username}\n"
+                ),
+                from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@gipro.local'),
+                recipient_list=[r for r in recipients if r],
+                fail_silently=True,
+            )
+        except Exception:
+            pass
         messages.success(self.request, "Idée soumise avec succès.")
-        return super().form_valid(form)
+        return response
 
 
 @login_required
@@ -78,6 +135,22 @@ def idea_change_status(request, pk, new_status):
         new_status=new_status,
         changed_by=request.user,
     )
+    # Email de notification
+    try:
+        recipients = []
+        if idea.created_by.email:
+            recipients.append(idea.created_by.email)
+        if idea.assigned_reviewer and idea.assigned_reviewer.email:
+            recipients.append(idea.assigned_reviewer.email)
+        send_mail(
+            subject=f"[Gipro] Statut mis à jour: {idea.title}",
+            message=f"Statut: {previous} -> {new_status}",
+            from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@gipro.local'),
+            recipient_list=[r for r in recipients if r],
+            fail_silently=True,
+        )
+    except Exception:
+        pass
     messages.success(request, "Statut mis à jour.")
     return redirect('ideas:detail', pk=idea.pk)
 
@@ -92,5 +165,24 @@ def home_with_stats(request):
     }
     latest = Idea.objects.order_by('-created_at')[:5]
     return render(request, 'home.html', {'stats': stats, 'latest_ideas': latest})
+
+
+@login_required
+def dashboard(request):
+    role = user_role(request.user)
+    qs = Idea.objects.all()
+    if role == 'contributor':
+        qs = qs.filter(created_by=request.user)
+    context = {
+        'role': role,
+        'total': qs.count(),
+        'submitted': qs.filter(status=Idea.STATUS_SUBMITTED).count(),
+        'in_review': qs.filter(status=Idea.STATUS_REVIEW).count(),
+        'approved': qs.filter(status=Idea.STATUS_APPROVED).count(),
+        'rejected': qs.filter(status=Idea.STATUS_REJECTED).count(),
+        'contracted': qs.filter(status=Idea.STATUS_CONTRACTED).count(),
+        'recent': qs.order_by('-updated_at')[:8],
+    }
+    return render(request, 'dashboard.html', context)
 
 # Create your views here.

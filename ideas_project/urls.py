@@ -19,7 +19,7 @@ from django.urls import path, include
 from django.views.generic import TemplateView
 from django.conf import settings
 from django.conf.urls.static import static
-from ideas.views import home_with_stats
+from ideas.views import home_with_stats, dashboard
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -27,6 +27,7 @@ urlpatterns = [
     path('accounts/', include('django.contrib.auth.urls')),
     path('comptes/', include('accounts.urls', namespace='accounts')),
     path('ideas/', include('ideas.urls')),
+    path('dashboard/', dashboard, name='dashboard'),
 ]
 
 if settings.DEBUG:
