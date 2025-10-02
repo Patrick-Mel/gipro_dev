@@ -19,7 +19,8 @@ from django.urls import path, include
 from django.views.generic import TemplateView
 from django.conf import settings
 from django.conf.urls.static import static
-from ideas.views import home_with_stats, dashboard
+from ideas.views import home_with_stats
+from accounts.views import dashboard
 
 urlpatterns = [
     path('admin/', admin.site.urls),
